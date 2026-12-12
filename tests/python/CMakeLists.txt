@@ -1,7 +1,19 @@
 include("../../cmake/python.cmake")
-if(HAVE_PYTHON)
+
+if(${CT_HAVE_PYTHON})
     find_package(Eigen3 QUIET)
     add_library(test_ct_python SHARED main.cpp)
+    # Name the module test_ct_python.so (no "lib" prefix) so the driver can
+    # simply `import test_ct_python`. The prefixed libtest_ct_python.so is not
+    # importable by the standard import machinery (older Pythons do not
+    # accept the lib prefix for extension modules).
+    set_target_properties(test_ct_python PROPERTIES PREFIX "")
+
+
+    add_test(NAME test_ct_python
+        COMMAND ./test_ct_python
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    )
 
     if(Eigen3_FOUND)
         target_include_directories(test_ct_python SYSTEM PRIVATE ${EIGEN3_INCLUDE_DIRS})
@@ -33,7 +45,8 @@ if(HAVE_PYTHON)
         ct
         gtest
         gtest_main
-        Boost::python
+        ${Boost_PYTHON_LIBRARY}
+        Python::Python
     )
     if(Boost_PYTHON_LIBRARY_RELEASE AND Boost_PYTHON_LIBRARY_DEBUG)
         target_link_libraries(test_ct_python
@@ -70,10 +83,36 @@ if(HAVE_PYTHON)
 
     get_target_property(out_dir test_ct_python ARCHIVE_OUTPUT_DIRECTORY)
     if(NOT out_dir)
-        set(out_dir "./")
+        set(out_dir ${CMAKE_CURRENT_BINARY_DIR})
     endif()
     configure_file(${CMAKE_CURRENT_LIST_DIR}/test_ct_python ${out_dir}/test_ct_python @ONLY)
     configure_file(${CMAKE_CURRENT_LIST_DIR}/test_ct_python.py ${out_dir}/test_ct_python.py @ONLY)
-else()
+
+    # Copy pytest test files to the build directory
+    set(PYTEST_TEST_FILES
+        conftest.py
+        test_reflect_struct.py
+        test_enum_reflection.py
+        test_reflection_print.py
+        test_string_utils.py
+        test_hash.py
+    )
+    foreach(f ${PYTEST_TEST_FILES})
+        configure_file(${CMAKE_CURRENT_LIST_DIR}/${f} ${out_dir}/${f} @ONLY)
+    endforeach()
+
+    # Register each pytest file as a CTest test
+    if(Python_EXECUTABLE)
+        foreach(f ${PYTEST_TEST_FILES})
+            if(f MATCHES "^test_")
+                string(REPLACE ".py" "" test_name ${f})
+                add_test(NAME ${test_name}
+                    COMMAND ${Python_EXECUTABLE} -m pytest ${out_dir}/${f} -v
+                    WORKING_DIRECTORY ${out_dir}
+                )
+            endif()
+        endforeach()
+    endif()
+else(${CT_HAVE_PYTHON})
     message(STATUS ${PYTHON_STATUS})
-endif(HAVE_PYTHON)
+endif(${CT_HAVE_PYTHON})

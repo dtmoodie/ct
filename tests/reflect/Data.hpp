@@ -1,7 +1,9 @@
 #pragma once
 #include <cmath>
-#include <ct/reflect.hpp>
 #include <vector>
+#include <cstdint>
+#include <string>
+#include <ct/reflect.hpp>
 
 struct ReflectedStruct
 {
@@ -22,6 +24,17 @@ struct Composite
 {
     ReflectedStruct a;
     ReflectedStruct b;
+};
+enum MyEnum : uint32_t
+{
+    k1234,
+    k2345,
+    k3456
+};
+
+struct WithEnum
+{
+    MyEnum m_enum;
 };
 
 struct TestA

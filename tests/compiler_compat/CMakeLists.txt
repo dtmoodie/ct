@@ -12,11 +12,18 @@ function(add_conformance_test)
         cuda_add_executable(${NAME}_cuda ${add_conformance_test_NAME}.cu)
         target_link_libraries(${NAME}_cuda PUBLIC ct)
         set_target_properties(${NAME}_cuda PROPERTIES FOLDER Tests/ct_cpp_compat)
-
+        add_test(
+            NAME "test_${NAME}_cuda"
+            COMMAND ${NAME}_cuda
+        )
     else()
         add_executable(${NAME}_cpp ${add_conformance_test_NAME}.cpp)
         target_link_libraries(${NAME}_cpp PRIVATE ct)
         set_target_properties(${NAME}_cpp PROPERTIES FOLDER Tests/ct_cuda_compat)
+        add_test(
+            NAME "test_${NAME}_cpp"
+            COMMAND ${NAME}_cpp
+        )
     endif()
 endfunction()
 
@@ -31,6 +38,8 @@ add_conformance_test(NAME 06_enum_internal)
 
 find_package(CUDA QUIET)
 if(CUDA_FOUND)
+    # CUDA_HOST_COMPILER fallback for hosts whose default GCC is newer than
+    # nvcc supports is handled at the top level.
     set(CUDA_NVCC_FLAGS "-std=c++11")
     set(CUDA_LINK_LIBRARIES_KEYWORD PUBLIC)
     include_directories("${CMAKE_CURRENT_LIST_DIR}/../../include")
