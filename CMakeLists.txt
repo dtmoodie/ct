@@ -1,4 +1,16 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.10)
+
+# cmake_minimum_required() resets policies newer than its version (incl. CMP0146
+# FindCUDA / CMP0167 FindBoost) back to "not set", which re-arms the deprecation
+# warnings for the legacy modules this tree still uses. Re-assert OLD here
+# (see root CMakeLists.txt for context).
+if(POLICY CMP0146)
+  cmake_policy(SET CMP0146 OLD)
+endif()
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 OLD)
+endif()
+
 cmake_policy(SET CMP0048 NEW)
 project(ct LANGUAGES CXX VERSION 1.0)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
