@@ -129,7 +129,7 @@ namespace ct
         MEMBER_FUNCTION(topLeft, &DataType::tl)
         MEMBER_FUNCTION(bottomRight, &DataType::br)
         MEMBER_FUNCTION(area)
-        MEMBER_FUNCTION(contains)
+        MEMBER_FUNCTION(contains, &DataType::template contains<Args...>)
         MEMBER_FUNCTION(intersection, &intersection<Args...>)
         MEMBER_FUNCTION(union, &rectUnion<Args...>)
 #if ((CV_VERSION_MAJOR == 3 && CV_VERSION_MINOR > 2) || CV_VERSION_MAJOR > 3)
